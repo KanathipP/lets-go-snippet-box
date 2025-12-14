@@ -22,6 +22,15 @@ func snippetView(w http.ResponseWriter, r *http.Request) {
 }
 
 func snippetCreate(w http.ResponseWriter, r *http.Request) {
+	// use r.Method to check whether the request is POST or not
+	if r.Method != "POST" {
+		// If it is not we use w.WriteHeader() method to send 405 status code
+		// and the w.Write() method to write "Method Not Allowed" response body
+		// We then return from the function to that subsequent code is not executed
+		w.WriteHeader(405)
+		w.Write([]byte("Method Not Allowed"))
+		return
+	}
 	w.Write([]byte("Create a specific snippet..."))
 }
 
