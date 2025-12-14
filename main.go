@@ -6,7 +6,15 @@ import (
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Hello from Snippetbox"))
+	// Check if the current request URL path exactly math "/". If it doesn't, use
+	// http.NotFound() function to send a 404 response to the client.
+	// Importantly, we then return from the handler. If we don't return from the handler
+	// would keep executing and also write the "Hello from snippetbox message"
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Write([]byte("Hello from snippetbox"))
 }
 
 func snippetView(w http.ResponseWriter, r *http.Request) {
