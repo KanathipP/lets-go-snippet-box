@@ -9,6 +9,11 @@ func main() {
 	// http.NewServeMux() function is function to initialize new servemux.
 	// .HandleFunc is function to register a handler to a URL pattern.
 	mux := http.NewServeMux()
+
+	fileServer := http.FileServer(http.Dir("./ui/static/"))
+
+	mux.Handle("/static/", http.StripPrefix("/static/", fileServer))
+
 	mux.HandleFunc("/", home)
 	mux.HandleFunc("/snippet/view", snippetView)
 	mux.HandleFunc("/snippet/create", snippetCreate)
