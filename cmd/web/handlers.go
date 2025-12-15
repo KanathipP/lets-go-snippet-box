@@ -13,27 +13,25 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	// Importantly, we then return from the handler. If we don't return from the handler
 	// would keep executing and also write the "Hello from snippetbox message".
 	if r.URL.Path != "/" {
-		http.NotFound(w, r)
+		app.notFound(w)
 		return
 	}
 
 	files := []string{
 		"./ui/html/base.tmpl.html",
-		"./ui/html/pages/home.tmpl.html",
 		"./ui/html/partials/nav.tmpl.html",
+		"./ui/html/pages/home.tmpl.html",
 	}
 
 	ts, err := template.ParseFiles(files...)
 	if err != nil {
-		app.errorLog.Println(err.Error())
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		app.serverError(w, err)
 		return
 	}
 
 	err = ts.ExecuteTemplate(w, "base", nil)
 	if err != nil {
-		app.errorLog.Println(err.Error())
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		app.serverError(w, err)
 	}
 }
 
@@ -43,8 +41,9 @@ func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
 	// to integer, or the value is less than 1, we return 404 page not found response
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 	if err != nil || id < 1 {
-		http.NotFound(w, r)
+		app.notFound(w)
 		return
+
 	}
 	fmt.Fprintf(w, "Display a specific snippet with id %d ...", id)
 }
@@ -61,7 +60,8 @@ func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
 		// w.Write([]byte("Method Not Allowed"))
 
 		// Use http.Error() will give us both status code and error message.
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		// http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		app.clientError(w, http.StatusMethodNotAllowed)
 		return
 	}
 	w.Write([]byte("Create a specific snippet..."))
