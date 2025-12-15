@@ -29,8 +29,11 @@ func snippetCreate(w http.ResponseWriter, r *http.Request) {
 		// We then return from the function to that subsequent code is not executed
 		// use w.Header().Set() function to define a self customized header.
 		w.Header().Set("Allow", "POST")
-		w.WriteHeader(405)
-		w.Write([]byte("Method Not Allowed"))
+		// w.WriteHeader(405)
+		// w.Write([]byte("Method Not Allowed"))
+
+		// Use http.Error() will give us both status code and error message.
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 	w.Write([]byte("Create a specific snippet..."))
